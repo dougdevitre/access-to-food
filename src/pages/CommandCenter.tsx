@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { AlertTriangle, Activity, Users, Map as MapIcon, MapPin, ShieldAlert, TrendingUp, PackageX, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, Activity, Info, Users, Map as MapIcon, MapPin, ShieldAlert, TrendingUp, PackageX, CheckCircle2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { usePageMeta } from '../lib/usePageMeta';
 import { SAMPLE_PANTRIES } from '../lib/sampleData';
@@ -25,11 +25,13 @@ const STAFFING_DATA = [
   { name: 'Apr 02', needed: 10, filled: 1 },
 ];
 
+// SAMPLE scores for made-up areas. Never put a made-up score next to the name of
+// a real neighborhood or ZIP code.
 const RISK_ZONES = [
-  { zip: '63106', neighborhood: 'JeffVanderLou', risk: 92, trend: '+5%' },
-  { zip: '63113', neighborhood: 'The Ville', risk: 88, trend: '+2%' },
-  { zip: '63115', neighborhood: 'Penrose', risk: 85, trend: '-1%' },
-  { zip: '63107', neighborhood: 'Hyde Park', risk: 78, trend: '+8%' },
+  { area: 'Sample area A', risk: 92, trend: '+5%' },
+  { area: 'Sample area B', risk: 88, trend: '+2%' },
+  { area: 'Sample area C', risk: 85, trend: '-1%' },
+  { area: 'Sample area D', risk: 78, trend: '+8%' },
 ];
 
 export default function CommandCenter() {
@@ -63,9 +65,16 @@ export default function CommandCenter() {
       <div>
         <h1 className="text-2xl font-bold text-stone-800 flex items-center gap-2">
           <Activity className="w-6 h-6 text-blue-600" />
-          Hunger Command Center
+          Command Center Demo
         </h1>
-        <p className="text-stone-600">Real-time regional overview of food access, inventory, and volunteer staffing.</p>
+        <p className="text-stone-600">How a dashboard for food stock and volunteer staffing could look.</p>
+        <div className="mt-4 bg-blue-50 text-blue-900 p-3 rounded-xl border border-blue-100 text-sm font-medium flex items-start gap-2">
+          <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <p>
+            Everything on this page is sample data. The pantries, numbers, alerts and scores are made up. For food help
+            today, dial <a href="tel:211" className="font-semibold underline">2-1-1</a>.
+          </p>
+        </div>
       </div>
 
       {/* Top Metrics */}
@@ -114,7 +123,7 @@ export default function CommandCenter() {
           </div>
           <div>
             <p className="text-4xl font-light text-amber-600 tracking-tight">{RISK_ZONES.length}</p>
-            <p className="text-sm font-medium text-stone-500 mt-1">High Risk Zones</p>
+            <p className="text-sm font-medium text-stone-500 mt-1">High-Need Areas</p>
           </div>
         </div>
       </div>
@@ -227,16 +236,15 @@ export default function CommandCenter() {
           <div className="flex justify-between items-center mb-8">
             <h2 className="font-semibold text-stone-800 flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-amber-500" />
-              Hunger Risk Index
+              Need Score <span className="text-xs font-normal text-stone-500">(sample data)</span>
             </h2>
           </div>
           <div className="space-y-6">
             {RISK_ZONES.map((zone) => (
-              <div key={zone.zip}>
+              <div key={zone.area}>
                 <div className="flex justify-between items-end mb-2">
                   <div>
-                    <span className="font-medium text-stone-800">{zone.zip}</span>
-                    <span className="text-sm text-stone-500 ml-2">{zone.neighborhood}</span>
+                    <span className="font-medium text-stone-800">{zone.area}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-medium text-rose-700 bg-rose-50 px-2 py-1 rounded-lg">{zone.trend}</span>

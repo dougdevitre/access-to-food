@@ -92,8 +92,8 @@ export default function Layout() {
   const navItems = [
     { path: '/', label: 'Home', icon: Home },
     { path: '/need-food', label: 'Need Food Now', icon: MapPin },
-    { path: '/pantries', label: 'Partner Agencies', icon: MapPin },
-    { path: '/events', label: 'MetroMarket & Events', icon: Calendar },
+    { path: '/pantries', label: 'Food Pantries', icon: MapPin },
+    { path: '/events', label: 'Food Events', icon: Calendar },
     { path: '/assistant', label: 'AI Assistant', icon: Bot },
     { path: '/scanner', label: 'Scanner', icon: Camera },
     { path: '/volunteer', label: 'Volunteer', icon: HeartHandshake },

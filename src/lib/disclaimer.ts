@@ -46,7 +46,7 @@ export const FULL_DISCLAIMER: ReadonlyArray<{ lead: string; body: string }> = [
 export const ACK_KEY = 'disclaimer-ack-v1';
 
 // Routes where people type, submit, scan or chat. Crisis and listing pages
-// (Home, Need Food Now, Partner Agencies, Events, Resources, Command Center)
+// (Home, Need Food Now, Food Pantries, Food Events, Resources, Command Center)
 // get the persistent notice only, so nothing sits in front of emergency help.
 export const ACK_ROUTES: ReadonlyArray<string> = [
   '/assistant',

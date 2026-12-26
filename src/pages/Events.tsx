@@ -3,6 +3,7 @@ import { Calendar, MapPin, Clock, AlertCircle, Navigation, Info, CalendarPlus } 
 import { format } from 'date-fns';
 import { usePageMeta } from '../lib/usePageMeta';
 import { SAMPLE_EVENTS } from '../lib/sampleData';
+import { FOODBANK } from '../lib/localHelp';
 import { downloadICS } from '../lib/calendar';
 
 interface DistributionEvent {
@@ -121,7 +122,7 @@ export default function Events() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-stone-800">Distribution Events</h1>
-          <p className="text-stone-600">Find upcoming food distribution events near you</p>
+          <p className="text-stone-600">A sample of how a food event list could work</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
@@ -145,7 +146,10 @@ export default function Events() {
       {usingSample && (
         <div className="bg-blue-50 text-blue-800 p-3 rounded-xl border border-blue-100 text-sm flex items-center gap-2">
           <Info className="w-4 h-4 shrink-0" />
-          These are sample events, not real distributions. For food help today, dial <a href="tel:211" className="font-semibold underline">2-1-1</a>.
+          <p>
+            These are sample events, not real distributions. For food help today, dial <a href="tel:211" className="font-semibold underline">2-1-1</a>
+            {' '}or see the <a href={FOODBANK.events} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{FOODBANK.name}'s real event calendar<span className="sr-only"> (opens in a new tab)</span></a>.
+          </p>
         </div>
       )}
 

@@ -1,67 +1,133 @@
-import React, { useState } from 'react';
-import { usePersistentState } from '../lib/usePersistentState';
+import { useState } from 'react';
 import { usePageMeta } from '../lib/usePageMeta';
-import { FileText, Phone, CheckCircle2, ArrowRight, Calculator, AlertCircle, ArrowLeft } from 'lucide-react';
+import { FileText, Phone, CheckCircle2, Calculator, AlertCircle } from 'lucide-react';
+import ExternalLinkButton from '../components/ExternalLinkButton';
+import NotSentNotice from '../components/NotSentNotice';
+import { FOODBANK, MISSOURI_SNAP } from '../lib/localHelp';
+import { SNAP_LIMITS, checkIncome, type IncomeCheck } from '../lib/snapLimits';
+
+const dollars = (amount: number) => `$${amount.toLocaleString('en-US')}`;
+
+const longDate = (isoDate: string) =>
+  new Date(`${isoDate}T12:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric',
+  });
+
+function resultText(result: IncomeCheck, people: number): { title: string; body: string } {
+  const household = people === 1 ? 'one person' : `${people} people`;
+  switch (result.status) {
+    case 'at_or_below':
+      return {
+        title: 'You may qualify.',
+        body: `The first income limit for ${household} is ${dollars(result.limit)} a month, and yours is not above it. The state also looks at things like savings and expenses, so apply to find out.`,
+      };
+    case 'above':
+      return {
+        title: 'Your income is above the first limit. It is still worth asking.',
+        body: `The first income limit for ${household} is ${dollars(result.limit)} a month. Different rules can apply if someone in your home is 60 or older or has a disability. Call the state to be sure.`,
+      };
+    case 'limits_out_of_date':
+      return {
+        title: 'Our numbers are out of date.',
+        body: 'SNAP limits change every October, and this page has not been updated yet. Call the state for the current limits.',
+      };
+    case 'not_a_number':
+      return {
+        title: 'Please check the amount.',
+        body: 'Type your monthly income as a number that is zero or more.',
+      };
+  }
+}
 
 export default function Snap() {
   usePageMeta('SNAP Help');
   const [householdSize, setHouseholdSize] = useState<number>(1);
   const [monthlyIncome, setMonthlyIncome] = useState<number | ''>('');
-  const [showResult, setShowResult] = useState(false);
-  const [showCallbackForm, setShowCallbackForm] = useState(false);
-  const [callbackSubmitted, setCallbackSubmitted] = usePersistentState<boolean>('snap.callbackSubmitted', false);
-  const [callbackName, setCallbackName] = useState('');
-  const [callbackPhone, setCallbackPhone] = useState('');
+  const [result, setResult] = useState<IncomeCheck | null>(null);
 
-  // Simplified 2024 Gross Monthly Income Limits (130% FPL) for demonstration
-  const calculateEligibility = () => {
-    if (monthlyIncome === '') return null;
-    
-    let limit = 1580; // Base for 1 person
-    if (householdSize > 1) {
-      limit += (householdSize - 1) * 557;
-    }
-
-    return Number(monthlyIncome) <= limit;
-  };
-
-  const isEligible = calculateEligibility();
+  const good = result?.status === 'at_or_below';
+  const text = result && resultText(result, householdSize);
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
+      <NotSentNotice storageKey="snap.callbackSubmitted">
+        <p>
+          <strong>Your call-back request was not sent.</strong> You asked for a call back on this page before. The page
+          said a team would call you, but that was wrong: no one received your request. We are sorry. Please call the
+          state's SNAP line at{' '}
+          <a href={MISSOURI_SNAP.tel} className="font-bold underline whitespace-nowrap">{MISSOURI_SNAP.phone}</a>. If you
+          need food today, dial <a href="tel:211" className="font-bold underline whitespace-nowrap">2-1-1</a>.
+        </p>
+      </NotSentNotice>
+
       <div className="bg-blue-600 text-white rounded-3xl p-8 md:p-10 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
         <div className="flex flex-col md:flex-row gap-8 items-center">
           <div className="bg-blue-500/50 p-5 rounded-full shrink-0">
-            <FileText className="w-12 h-12 text-blue-50" />
+            <FileText className="w-12 h-12 text-blue-50" aria-hidden="true" />
           </div>
           <div className="text-center md:text-left">
-            <h1 className="text-3xl md:text-4xl font-bold mb-3">SNAP Application Assistance</h1>
+            <h1 className="text-3xl md:text-4xl font-bold mb-3">SNAP Help</h1>
             <p className="text-white text-lg font-medium">
-              Get help applying for the Supplemental Nutrition Assistance Program (food stamps).
+              SNAP (food stamps) helps people buy groceries. See where to apply and who can help.
             </p>
           </div>
         </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="bg-white rounded-3xl p-8 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <h2 className="text-2xl font-semibold text-stone-800 mb-4 flex items-center gap-3">
-            <Calculator className="w-6 h-6 text-blue-600" />
-            Eligibility Calculator
-          </h2>
-          <p className="text-stone-600 mb-8 text-sm font-medium">
-            Use this quick calculator to see if you might qualify based on standard income guidelines.
+        <div className="bg-stone-50 rounded-3xl p-6 sm:p-8 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+          <h2 className="text-2xl font-semibold text-stone-800 mb-2">Apply or get help</h2>
+          <p className="text-stone-600 mb-6 font-medium">
+            This website cannot take your application or call you back. These offices can help.
           </p>
-          
+
           <div className="space-y-6">
             <div>
-              <label htmlFor="snap-household" className="block text-sm font-medium text-stone-700 mb-2">Household Size</label>
-              <select 
+              <h3 className="font-bold text-stone-800">{MISSOURI_SNAP.name}</h3>
+              <p className="text-sm text-stone-600 font-medium mt-1 mb-3">The state office that runs SNAP in Missouri.</p>
+              <a href={MISSOURI_SNAP.tel} className="flex min-h-11 items-center justify-center gap-3 w-full bg-blue-600 text-white font-medium py-4 rounded-xl hover:bg-blue-700 transition-colors shadow-sm">
+                <Phone className="w-5 h-5" aria-hidden="true" />
+                Call {MISSOURI_SNAP.phone}
+              </a>
+              <ExternalLinkButton href={MISSOURI_SNAP.website}>Apply or learn more on the state's website</ExternalLinkButton>
+            </div>
+
+            <div className="pt-6 border-t border-stone-200">
+              <h3 className="font-bold text-stone-800">{FOODBANK.name}</h3>
+              <p className="text-sm text-stone-600 font-medium mt-1 mb-3">
+                A separate organization, not part of this website. It helps people fill out the SNAP application, by appointment.
+              </p>
+              <a href={FOODBANK.tel} className="flex min-h-11 items-center justify-center gap-3 w-full bg-white text-blue-700 border border-blue-200 font-medium py-4 rounded-xl hover:bg-blue-50 transition-colors shadow-sm">
+                <Phone className="w-5 h-5" aria-hidden="true" />
+                Call {FOODBANK.phone}
+              </a>
+              <ExternalLinkButton href={FOODBANK.snap}>Set up a SNAP appointment</ExternalLinkButton>
+            </div>
+
+            <p className="text-sm text-stone-600 font-medium pt-6 border-t border-stone-200">
+              Live outside Missouri? Dial <a href="tel:211" className="font-semibold underline">2-1-1</a> and ask who runs SNAP in your state.
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+          <h2 className="text-2xl font-semibold text-stone-800 mb-4 flex items-center gap-3">
+            <Calculator className="w-6 h-6 text-blue-600" aria-hidden="true" />
+            Quick income check
+          </h2>
+          <p className="text-stone-600 mb-8 text-sm font-medium">
+            Compare your income with the first SNAP limit. This is a quick look, not a decision. Nothing you type is saved or sent.
+          </p>
+
+          <div className="space-y-6">
+            <div>
+              <label htmlFor="snap-household" className="block text-sm font-medium text-stone-700 mb-2">People in your household</label>
+              <select
                 id="snap-household"
                 value={householdSize}
                 onChange={(e) => {
                   setHouseholdSize(Number(e.target.value));
-                  setShowResult(false);
+                  setResult(null);
                 }}
                 className="w-full border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-stone-50 hover:bg-stone-100 transition-colors cursor-pointer"
               >
@@ -72,149 +138,84 @@ export default function Snap() {
             </div>
 
             <div>
-              <label htmlFor="snap-income" className="block text-sm font-medium text-stone-700 mb-2">Gross Monthly Income</label>
+              <label htmlFor="snap-income" className="block text-sm font-medium text-stone-700 mb-2">Monthly income before taxes</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-500 font-medium">$</span>
                 <input
                   id="snap-income"
                   type="number"
+                  min="0"
+                  inputMode="decimal"
                   placeholder="Before taxes"
                   value={monthlyIncome}
                   onChange={(e) => {
                     setMonthlyIncome(e.target.value ? Number(e.target.value) : '');
-                    setShowResult(false);
+                    setResult(null);
                   }}
                   className="w-full pl-8 pr-4 py-3 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-stone-50 hover:bg-stone-100 transition-colors"
                 />
               </div>
             </div>
 
-            <button 
-              onClick={() => setShowResult(true)}
+            <button
+              type="button"
+              onClick={() => { if (monthlyIncome !== '') setResult(checkIncome(householdSize, monthlyIncome)); }}
               disabled={monthlyIncome === ''}
               className="w-full bg-blue-50 text-blue-700 font-medium py-3.5 rounded-xl hover:bg-blue-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-4"
             >
-              Check Eligibility
+              Check My Income
             </button>
 
-            {showResult && isEligible !== null && (
-              <div className={`mt-6 p-5 rounded-2xl border ${isEligible ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}`}>
-                <div className="flex items-start gap-4">
-                  {isEligible ? (
-                    <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
-                  )}
-                  <div>
-                    <h3 className={`font-semibold text-lg ${isEligible ? 'text-emerald-800' : 'text-amber-800'}`}>
-                      {isEligible ? 'You may be eligible!' : 'You may not meet standard limits.'}
-                    </h3>
-                    <p className={`text-sm mt-1 ${isEligible ? 'text-emerald-700' : 'text-amber-700'}`}>
-                      {isEligible 
-                        ? 'Based on your inputs, you appear to meet the gross income limits. Contact us to start your application.' 
-                        : 'Your income appears to be above the standard limits, but exceptions exist (e.g., for seniors or disabled individuals). Contact us to be sure.'}
-                    </p>
+            <div role="status">
+              {text && (
+                <div className={`mt-6 p-5 rounded-2xl border ${good ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}`}>
+                  <div className="flex items-start gap-4">
+                    {good ? (
+                      <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    ) : (
+                      <AlertCircle className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    )}
+                    <div>
+                      <h3 className={`font-semibold text-lg ${good ? 'text-emerald-800' : 'text-amber-800'}`}>{text.title}</h3>
+                      <p className={`text-sm mt-1 ${good ? 'text-emerald-700' : 'text-amber-800'}`}>{text.body}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
+              )}
+            </div>
 
-        <div className="bg-stone-50 rounded-3xl p-8 border border-stone-100 flex flex-col justify-center shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <h2 className="text-2xl font-semibold text-stone-800 mb-4">Contact Our SNAP Team</h2>
-          <p className="text-stone-600 mb-8 font-medium">
-            Our dedicated team is ready to assist you. Call us or fill out a quick form to get started.
-          </p>
-          
-          <div className="space-y-4">
-            <a href="tel:3142926262" className="flex items-center justify-center gap-3 w-full bg-blue-600 text-white font-medium py-4 rounded-xl hover:bg-blue-700 transition-colors shadow-sm">
-              <Phone className="w-5 h-5" />
-              Call (314) 292-6262
-            </a>
-            
-            {callbackSubmitted ? (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-center space-y-2 animate-in fade-in duration-300">
-                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-                <h3 className="font-bold text-emerald-800">Request received!</h3>
-                <p className="text-emerald-700 text-sm font-medium">
-                  Our SNAP team will call you back within 1 business day.
-                </p>
-              </div>
-            ) : showCallbackForm ? (
-              <form
-                className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-200"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setCallbackSubmitted(true);
-                  setShowCallbackForm(false);
-                }}
-              >
-                <div>
-                  <label htmlFor="callback-name" className="block text-sm font-medium text-stone-700 mb-1">Your Name</label>
-                  <input
-                    id="callback-name"
-                    type="text"
-                    required
-                    value={callbackName}
-                    onChange={(e) => setCallbackName(e.target.value)}
-                    placeholder="Full name"
-                    className="w-full px-4 py-3 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="callback-phone" className="block text-sm font-medium text-stone-700 mb-1">Phone Number</label>
-                  <input
-                    id="callback-phone"
-                    type="tel"
-                    required
-                    value={callbackPhone}
-                    onChange={(e) => setCallbackPhone(e.target.value)}
-                    placeholder="(555) 123-4567"
-                    className="w-full px-4 py-3 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full bg-blue-600 text-white font-medium py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-sm"
-                >
-                  Submit Request
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCallbackForm(false)}
-                  className="w-full min-h-11 text-stone-600 text-sm font-medium hover:text-stone-800 flex items-center justify-center gap-1"
-                >
-                  <ArrowLeft className="w-4 h-4" /> Cancel
-                </button>
-              </form>
-            ) : (
-              <button
-                onClick={() => setShowCallbackForm(true)}
-                className="flex items-center justify-center gap-2 w-full bg-white text-blue-700 border border-blue-200 font-medium py-4 rounded-xl hover:bg-blue-50 transition-colors shadow-sm"
-              >
-                Request a Call Back
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
+            <div className="text-xs text-stone-600 font-medium">
+              <p>
+                Limits for {longDate(SNAP_LIMITS.from)} to {longDate(SNAP_LIMITS.through)}, from the Missouri Department of
+                Social Services. They count income before taxes and deductions.
+              </p>
+              <ExternalLinkButton href={SNAP_LIMITS.source}>See the state's list of limits</ExternalLinkButton>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl p-8 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-        <h2 className="text-2xl font-semibold text-stone-800 mb-6">What to bring to your appointment:</h2>
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+        <h2 className="text-2xl font-semibold text-stone-800 mb-2">What to have ready when you apply</h2>
+        <p className="text-stone-600 font-medium mb-6">
+          The state may ask for other papers too. If you are missing something, apply anyway and ask what else you can use.
+        </p>
+        <div className="grid sm:grid-cols-2 gap-6">
           <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 shadow-sm">
             <h3 className="font-bold text-stone-800 text-lg mb-2">ID</h3>
             <p className="text-sm text-stone-600 font-medium">Driver's license, state ID, or birth certificate.</p>
           </div>
           <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 shadow-sm">
-            <h3 className="font-bold text-stone-800 text-lg mb-2">Proof of Income</h3>
+            <h3 className="font-bold text-stone-800 text-lg mb-2">Proof of income</h3>
             <p className="text-sm text-stone-600 font-medium">Recent pay stubs or benefit letters.</p>
           </div>
           <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 shadow-sm">
-            <h3 className="font-bold text-stone-800 text-lg mb-2">Proof of Expenses</h3>
-            <p className="text-sm text-stone-600 font-medium">Rent/mortgage receipt, utility bills, medical bills.</p>
+            <h3 className="font-bold text-stone-800 text-lg mb-2">Proof of expenses</h3>
+            <p className="text-sm text-stone-600 font-medium">Rent or mortgage, utility bills, child care costs, and medical bills.</p>
+          </div>
+          <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 shadow-sm">
+            <h3 className="font-bold text-stone-800 text-lg mb-2">Proof of money in the bank</h3>
+            <p className="text-sm text-stone-600 font-medium">Recent bank statements. Missouri began asking new applicants for this in October 2026.</p>
           </div>
         </div>
       </div>
