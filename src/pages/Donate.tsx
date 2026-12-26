@@ -30,10 +30,17 @@ export default function Donate() {
 
       <div className="bg-blue-50 text-blue-900 p-4 rounded-2xl border border-blue-100 text-sm font-medium flex items-start gap-3">
         <Info className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
-        <p>
-          This website does not take money or food, and it cannot give receipts. The two food banks below take
-          both. They are separate organizations, not part of this website. Ask them for a receipt when you give.
-        </p>
+        <div className="space-y-2">
+          <p>
+            To help people get food, give to a food bank. This website does not collect food, or money for food. The
+            two food banks below take both. They are separate organizations, not part of this website. Ask them for a
+            receipt when you give.
+          </p>
+          <p>
+            The Venmo and Cash App links at the bottom of this page are different. They help pay for building this
+            website. They do not buy food.
+          </p>
+        </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8">

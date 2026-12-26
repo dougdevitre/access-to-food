@@ -23,3 +23,8 @@
 
 # The SVG XML namespace in index.html identifies a format; it is not a link.
 ^https?://www\.w3\.org/2000/svg
+
+# Venmo support link at the foot of every page (src/lib/support.ts). It opens
+# Doug's profile in a browser, but Venmo answers automated checkers with 404, so
+# lychee cannot check it. If it ever breaks, check it by hand in a browser.
+^https://venmo\.com/u/dougdevitre$
