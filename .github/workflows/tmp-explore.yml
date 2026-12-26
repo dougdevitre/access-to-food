@@ -9,22 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Build the file
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Count the trips a second way
         run: |
-          node --version
-          time node scripts/food-near-a-stop/build.ts /tmp/out.json
-          ls -la /tmp/out.json
-          echo BEGIN-FILE; gzip -9c /tmp/out.json | base64 -w 3000; echo END-FILE
-      - name: Raw samples
-        if: always()
-        run: |
-          L=https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0
-          curl -fsSG "$L/query" --data-urlencode "where=State='MO' AND County IN ('ST LOUIS','ST LOUIS CITY')" -d outFields='*' -d returnGeometry=false -d resultRecordCount=1000 -d orderByFields=ObjectId -d f=json -o /tmp/s1.json
-          echo BEGIN-RAW; jq -c '[.features[].attributes|[.Record_ID,.Store_Name,.Store_Street_Address,.City,.Zip_Code,.County,.Store_Type,.Latitude,.Longitude,.Incentive_Program,.Additonal_Address]]' /tmp/s1.json | gzip -9c | base64 -w 3000; echo END-RAW
-          curl -fsSG "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/PUMA_TAD_TAZ_UGA_ZCTA/MapServer?f=json" | jq -c '[.layers[]|[.id,.name]]'
-          curl -fsSG "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/PUMA_TAD_TAZ_UGA_ZCTA/MapServer/1/query" --data-urlencode "where=GEOID LIKE '630%' OR GEOID LIKE '631%'" -d outFields=GEOID -d returnGeometry=true -d outSR=4326 -d geometryPrecision=4 -d maxAllowableOffset=0.001 -d f=geojson -o /tmp/z.json; ls -la /tmp/z.json; head -c 200 /tmp/z.json; echo
-          echo BEGIN-ZIP; gzip -9c /tmp/z.json | base64 -w 3000; echo END-ZIP
+          curl -fsSL https://www.metrostlouis.org/Transit/google_transit.zip -o /tmp/g.zip
+          python3 scripts/recount.py
