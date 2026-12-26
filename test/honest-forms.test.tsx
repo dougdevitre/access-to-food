@@ -15,6 +15,7 @@ import Pantries from '../src/pages/Pantries';
 import Events from '../src/pages/Events';
 import Volunteer from '../src/pages/Volunteer';
 import Donate from '../src/pages/Donate';
+import SupportNotice from '../src/components/SupportNotice';
 import Snap from '../src/pages/Snap';
 import Resources from '../src/pages/Resources';
 import CommandCenter from '../src/pages/CommandCenter';
@@ -138,7 +139,12 @@ describe('Donate', () => {
     show(Donate);
     expect(document.querySelector('form, input[type="file"]')).toBeNull();
     expect(screen.queryByRole('button', { name: /donate/i })).toBeNull();
-    expect(pageText()).toContain('This website does not take money or food');
+    expect(pageText()).toContain('This website does not collect food, or money for food.');
+  });
+
+  it('says that the support links do not buy food', () => {
+    show(Donate);
+    expect(pageText()).toContain('They help pay for building this website. They do not buy food.');
   });
 
   it('corrects a food donation logged before', () => {
@@ -152,6 +158,31 @@ describe('Donate', () => {
     fireEvent.change(screen.getByLabelText('Number of Participants'), { target: { value: '40' } });
     fireEvent.change(screen.getByLabelText('Items per Participant'), { target: { value: '3' } });
     expect(pageText()).toContain('120');
+  });
+});
+
+describe('the support links on every page', () => {
+  it('say that the site is free before they mention money, and never call it a donation', () => {
+    show(SupportNotice);
+    expect(pageText()).toMatch(/^This site is free, and you never have to pay to use it\./);
+    expect(pageText()).not.toMatch(/donat|gift|tax/i);
+  });
+
+  it('go to the right two accounts, and do not tell them which page the person was on', () => {
+    show(SupportNotice);
+    const links = screen.getAllByRole('link');
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      'https://venmo.com/u/dougdevitre',
+      'https://cash.app/$DougDevitre',
+    ]);
+    for (const a of links) {
+      expect(a.getAttribute('rel')).toContain('noreferrer');
+      expect(a.textContent).toContain('(opens in a new tab)');
+    }
+  });
+
+  it('are in the layout that every page uses', () => {
+    expect(readFileSync(join(__dirname, '../src/components/Layout.tsx'), 'utf8')).toContain('<SupportNotice />');
   });
 });
 
@@ -229,7 +260,7 @@ describe('Home and Resources', () => {
   it('render and stay honest about what the site does', () => {
     show(Home);
     fireEvent.click(screen.getByRole('button', { name: 'I Want to Help' }));
-    expect(pageText()).toContain('This website does not take donations or sign up volunteers.');
+    expect(pageText()).toContain('This website does not collect food, or money for food, and it does not sign up volunteers.');
     cleanup();
     show(Resources);
     expect(pageText()).toContain('A separate food bank');

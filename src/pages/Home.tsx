@@ -110,7 +110,7 @@ export default function Home() {
             <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3">
               <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <p className="text-sm text-amber-800">
-                <strong>How to help:</strong> This website does not take donations or sign up volunteers. These pages point you to local food banks that do.
+                <strong>How to help:</strong> This website does not collect food, or money for food, and it does not sign up volunteers. These pages point you to local food banks that do.
               </p>
             </div>
 

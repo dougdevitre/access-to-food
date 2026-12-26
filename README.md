@@ -23,7 +23,7 @@
 - **AI Assistant** — a Claude-powered chat assistant for food-access questions. Until a verified directory is connected, it refers pantry searches to 2-1-1 instead of naming specific pantries.
 - **Inventory Scanner** — pantry staff photograph shelves and Claude vision estimates stock levels by category
 - **SNAP help** — who to call to apply, and a quick income check against the current limits (`src/lib/snapLimits.ts`, which stops answering when the limits expire each September 30)
-- **Volunteer & donate** — links to independent local food banks, a labeled demo of shift sign-up, and a food drive calculator. This site takes no donations or applications.
+- **Volunteer & donate** — links to independent local food banks, a labeled demo of shift sign-up, and a food drive calculator. This site collects no food, no money for food and no applications. The Venmo and Cash App links at the foot of every page support development of the site, and the Donate page says they do not buy food.
 - **Sort the Shift** — a volunteer-training game: sort donations into the right bins, flag spoiled items, post your meals-provided score to a leaderboard
 - **Command Center dashboard** — at-a-glance pantry status, staffing, and risk overview
 

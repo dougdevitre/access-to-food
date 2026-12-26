@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Home, MapPin, Bus, Calendar, HeartHandshake, Gift, FileText, Info, Bot, Camera, Activity, Menu, X, Gamepad2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { DisclaimerAcknowledgment, DisclaimerNotice, EmergencyBar } from './Disclaimer';
+import SupportNotice from './SupportNotice';
 
 export default function Layout() {
   const location = useLocation();
@@ -247,6 +248,7 @@ export default function Layout() {
       </div>
 
       <DisclaimerNotice />
+      <SupportNotice />
       <DisclaimerAcknowledgment />
     </div>
   );
