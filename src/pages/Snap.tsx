@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { usePageMeta } from '../lib/usePageMeta';
-import { FileText, Phone, CheckCircle2, Calculator, AlertCircle } from 'lucide-react';
+import { ArrowRight, Bus, FileText, Phone, CheckCircle2, Calculator, AlertCircle } from 'lucide-react';
 import ExternalLinkButton from '../components/ExternalLinkButton';
 import NotSentNotice from '../components/NotSentNotice';
 import { FOODBANK, MISSOURI_SNAP } from '../lib/localHelp';
@@ -73,6 +74,18 @@ export default function Snap() {
           </div>
         </div>
       </div>
+
+      <Link
+        to="/food-near-a-stop"
+        className="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:border-emerald-400 hover:bg-emerald-50 transition-colors flex items-center gap-4"
+      >
+        <Bus className="w-8 h-8 text-emerald-700 shrink-0" aria-hidden="true" />
+        <span className="flex-grow">
+          <span className="block font-bold text-stone-800 text-lg">Already have SNAP?</span>
+          <span className="block text-stone-600 font-medium">Find stores that take it near a bus or MetroLink stop.</span>
+        </span>
+        <ArrowRight className="w-5 h-5 text-stone-500 shrink-0" aria-hidden="true" />
+      </Link>
 
       <div className="grid md:grid-cols-2 gap-8">
         <div className="bg-stone-50 rounded-3xl p-6 sm:p-8 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">

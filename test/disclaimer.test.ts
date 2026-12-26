@@ -74,7 +74,7 @@ describe('one-time acknowledgment', () => {
     for (const p of ['/assistant', '/scanner', '/volunteer', '/donate', '/snap', '/sortshift']) {
       expect(needsAcknowledgment(p), p).toBe(true);
     }
-    for (const p of ['/', '/need-food', '/pantries', '/events', '/resources', '/dashboard']) {
+    for (const p of ['/', '/need-food', '/pantries', '/food-near-a-stop', '/events', '/resources', '/dashboard']) {
       expect(needsAcknowledgment(p), p).toBe(false);
     }
   });

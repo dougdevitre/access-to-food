@@ -27,6 +27,7 @@ functions are served there; use `vercel dev` or the real URL for those.)
 ## 2. Data (no database)
 
 - [ ] Pantries, Events, Volunteer and Command Center show the built-in sample data, each with a visible "sample" label and a 2-1-1 pointer.
+- [ ] Food Near a Stop shows real listings. The dates under "About these lists" are recent, and no issue named "Store and bus stop lists could not be refreshed" is open.
 
 ## 3. AI Assistant (needs `ANTHROPIC_API_KEY`)
 

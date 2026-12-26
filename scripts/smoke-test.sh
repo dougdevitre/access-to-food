@@ -76,6 +76,7 @@ else
 fi
 check "sitemap.xml"             200 GET    /sitemap.xml
 check "robots.txt"              200 GET    /robots.txt
+check "store and stop lists"    200 GET    /data/food-near-a-stop.json "" '"stores": ['
 check "manifest.json"           200 GET    /manifest.json
 check "icon-192.svg"            200 GET    /icons/icon-192.svg
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Home, MapPin, Calendar, HeartHandshake, Gift, FileText, Info, Bot, Camera, Activity, Menu, X, Gamepad2 } from 'lucide-react';
+import { Home, MapPin, Bus, Calendar, HeartHandshake, Gift, FileText, Info, Bot, Camera, Activity, Menu, X, Gamepad2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { DisclaimerAcknowledgment, DisclaimerNotice, EmergencyBar } from './Disclaimer';
 
@@ -93,6 +93,7 @@ export default function Layout() {
     { path: '/', label: 'Home', icon: Home },
     { path: '/need-food', label: 'Need Food Now', icon: MapPin },
     { path: '/pantries', label: 'Food Pantries', icon: MapPin },
+    { path: '/food-near-a-stop', label: 'Food Near a Stop', icon: Bus },
     { path: '/events', label: 'Food Events', icon: Calendar },
     { path: '/assistant', label: 'AI Assistant', icon: Bot },
     { path: '/scanner', label: 'Scanner', icon: Camera },
