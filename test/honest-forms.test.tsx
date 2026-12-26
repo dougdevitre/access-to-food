@@ -187,10 +187,24 @@ describe('people who need food', () => {
     expect(links).toContain('https://stlfoodbank.org/find-food/pantry-locations/');
   });
 
-  it('see 2-1-1 first when they need food today', () => {
+  it('see 2-1-1 first and stores last when they need food today', () => {
     show(NeedFood);
     fireEvent.click(screen.getByText('Today / Right Now'));
-    expect(screen.getAllByRole('heading', { level: 3 })[0].textContent).toBe('Call United Way 211');
+    const options = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(options[0]).toBe('Call United Way 211');
+    expect(options.at(-1)).toBe('Have SNAP? Find Stores Near a Bus Stop');
+  });
+
+  it.each([['Today / Right Now'], ['In the next few days']])('can reach stores near a bus stop, and are told they are not free food (%s)', (choice) => {
+    show(NeedFood);
+    fireEvent.click(screen.getByText(choice));
+    const card = document.querySelector('a[href="/food-near-a-stop"]');
+    expect(card?.textContent).toContain('These are stores, not free food.');
+  });
+
+  it('can reach stores near a bus stop from SNAP Help', () => {
+    show(Snap);
+    expect(document.querySelector('a[href="/food-near-a-stop"]')?.textContent).toContain('Already have SNAP?');
   });
 });
 

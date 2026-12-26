@@ -18,7 +18,7 @@
 ## Features
 
 - **Pantry directory** — browse food pantries with inventory status. Listings are built-in **sample data** for now, clearly labeled, with a pointer to 2-1-1 and the St. Louis Area Foodbank's real list.
-- **Food near a bus stop** (`/food-near-a-stop`) — pick a MetroBus or MetroLink stop to see the closest stores that take SNAP, with real USDA and Metro Transit data. Not in the menu yet.
+- **Food near a bus stop** (`/food-near-a-stop`) — pick a MetroBus or MetroLink stop to see the closest stores that take SNAP, with real USDA and Metro Transit data.
 - **Distribution events** — upcoming mobile markets, pop-up pantries, and drive-thru distributions
 - **AI Assistant** — a Claude-powered chat assistant for food-access questions. Until a verified directory is connected, it refers pantry searches to 2-1-1 instead of naming specific pantries.
 - **Inventory Scanner** — pantry staff photograph shelves and Claude vision estimates stock levels by category
