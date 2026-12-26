@@ -18,6 +18,7 @@
 ## Features
 
 - **Pantry directory** — browse food pantries with inventory status. Listings are built-in **sample data** for now, clearly labeled, with a pointer to 2-1-1 and the St. Louis Area Foodbank's real list.
+- **Food near a bus stop** (`/food-near-a-stop`) — pick a MetroBus or MetroLink stop to see the closest stores that take SNAP, with real USDA and Metro Transit data. Not in the menu yet.
 - **Distribution events** — upcoming mobile markets, pop-up pantries, and drive-thru distributions
 - **AI Assistant** — a Claude-powered chat assistant for food-access questions. Until a verified directory is connected, it refers pantry searches to 2-1-1 instead of naming specific pantries.
 - **Inventory Scanner** — pantry staff photograph shelves and Claude vision estimates stock levels by category
@@ -30,6 +31,7 @@
 
 - **Frontend:** Vite + React 19 + TypeScript + Tailwind CSS 4, a single-page app served statically by Vercel (`BrowserRouter` with an SPA rewrite in `vercel.json`)
 - **AI backend:** two Vercel serverless functions — `api/assistant.ts` (chat with a pantry-search tool loop) and `api/scan.ts` (vision inventory analysis). The `ANTHROPIC_API_KEY` lives **only** in these functions; it is never embedded in the client bundle, and CI fails if it ever appears there.
+- **Store and stop lists:** `.github/workflows/food-near-a-stop.yml` reads USDA's SNAP store list and Metro's schedule every Monday and saves `public/data/food-near-a-stop.json`. It changes nothing unless every check in `scripts/food-near-a-stop/` passes. Try it with `node scripts/food-near-a-stop/build.ts /tmp/lists.json` (Node 22.18 or newer, and `unzip`).
 - **Data:** no database for now. Pantry, event and dashboard data is built-in sample data in `src/lib/sampleData.ts`. Firebase and Google Maps were removed (2026-10-20) until a verified live directory is chosen.
 - **Game backend:** `sortshift-backend/` is a standalone AWS CDK app (API Gateway + Lambda + DynamoDB) with HMAC-signed single-use shift tokens, server-side plausibility checks, and no PII (initials only). Deploy it per its own [README](sortshift-backend/README.md), then point the SPA at it with `VITE_SORTSHIFT_API_URL`; without it the game runs in practice mode.
 
@@ -84,6 +86,7 @@ CI (`.github/workflows/ci.yml`) typechecks, builds, and asserts the Anthropic ke
 
 ## Known Limitations
 
+- "Food near a bus stop" covers the City of St. Louis and St. Louis County, Missouri. Distances are straight lines. USDA's list has no store hours or phone numbers, and a few of its map points may be wrong.
 - Pantry, event and dashboard listings are sample data (fictional names, 555 numbers). Every listing page says so and points to 2-1-1.
 - No maps. Pantry and event cards keep their "Directions" links, which open a plain map search with no API key.
 - Inventory-scanner results are not saved.

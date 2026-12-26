@@ -9,6 +9,7 @@ import { EMERGENCY_BAR_LABEL, SHORT_NOTICE } from '../src/lib/disclaimer';
 import Home from '../src/pages/Home';
 import NeedFood from '../src/pages/NeedFood';
 import Pantries from '../src/pages/Pantries';
+import FoodNearStop from '../src/pages/FoodNearStop';
 import Events from '../src/pages/Events';
 import Assistant from '../src/pages/Assistant';
 import Scanner from '../src/pages/Scanner';
@@ -27,6 +28,7 @@ const ROUTES: Array<[string, ComponentType]> = [
   ['/', Home],
   ['/need-food', NeedFood],
   ['/pantries', Pantries],
+  ['/food-near-a-stop', FoodNearStop],
   ['/events', Events],
   ['/assistant', Assistant],
   ['/scanner', Scanner],
