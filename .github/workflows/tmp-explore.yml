@@ -1,0 +1,34 @@
+name: Temporary look at food data sources
+on:
+  push:
+    branches: [tmp/explore-food-sources]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: SNAP store list
+        run: |
+          L=https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0
+          curl -fsS "$L?f=json" | jq -c '{name,maxRecordCount,editingInfo,copyrightText,description:(.description//""|.[0:600]),fields:[.fields[]|[.name,.type,.length]]}'
+          W="State='MO' AND County IN ('ST LOUIS','ST LOUIS CITY')"
+          curl -fsSG "$L/query" --data-urlencode "where=$W" -d returnCountOnly=true -d f=json; echo
+          curl -fsSG "$L/query" --data-urlencode "where=$W" --data-urlencode 'outStatistics=[{"statisticType":"count","onStatisticField":"ObjectId","outStatisticFieldName":"n"}]' -d groupByFieldsForStatistics=County,Store_Type -d f=json | jq -c '[.features[].attributes]'
+          curl -fsSG "$L/query" --data-urlencode "where=$W" -d outFields='*' -d returnGeometry=false -d resultRecordCount=1000 -d orderByFields=ObjectId -d f=json -o /tmp/s1.json
+          jq -c '[.features[0:12][].attributes]' /tmp/s1.json
+          jq -c '[.features[200:212][].attributes]' /tmp/s1.json
+          ls -la /tmp/s1.json
+      - name: Metro schedule
+        if: always()
+        run: |
+          curl -fsSL -D /tmp/h https://www.metrostlouis.org/Transit/google_transit.zip -o /tmp/g.zip; cat /tmp/h; ls -la /tmp/g.zip; unzip -l /tmp/g.zip
+          mkdir /tmp/g && cd /tmp/g && unzip -q ../g.zip
+          for f in agency calendar calendar_dates feed_info frequencies routes; do echo "== $f"; [ -f $f.txt ] && head -60 $f.txt; done
+          echo == trips; head -4 trips.txt; echo == stop_times; head -6 stop_times.txt; cut -d, -f7,8 stop_times.txt | sort | uniq -c | sort -rn | head
+          echo == stops; head -40 stops.txt; shuf -n 60 --random-source=<(yes) stops.txt; grep -i metrolink stops.txt | head -40; wc -l *.txt
+      - name: City and County border
+        if: always()
+        run: |
+          curl -fsSG "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query" --data-urlencode "where=GEOID IN ('29510','29189')" -d outFields=GEOID,NAME,BASENAME -d returnGeometry=true -d outSR=4326 -d geometryPrecision=5 -d maxAllowableOffset=0.0003 -d f=geojson -o /tmp/b.json; ls -la /tmp/b.json; head -c 60000 /tmp/b.json | fold -w 4000
