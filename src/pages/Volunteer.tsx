@@ -1,7 +1,10 @@
-import React, { useState, useRef, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { usePersistentState } from '../lib/usePersistentState';
 import { usePageMeta } from '../lib/usePageMeta';
-import { Camera, Upload, CheckCircle2, Calendar, Clock, Search, MapPin, Users, Bell, CalendarPlus, ChevronRight, Navigation, AlertCircle } from 'lucide-react';
+import { CheckCircle2, Calendar, Clock, Search, MapPin, Users, CalendarPlus, ChevronRight, Navigation, AlertCircle, HeartHandshake, Info } from 'lucide-react';
+import ExternalLinkButton from '../components/ExternalLinkButton';
+import NotSentNotice from '../components/NotSentNotice';
+import { FOODBANK, FOOD_SEARCH } from '../lib/localHelp';
 
 interface VolunteerShift {
   event_id: string;
@@ -28,11 +31,13 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * c;
 }
 
-const MOCK_SHIFTS: VolunteerShift[] = [
+// SAMPLE shifts. No organization posted them and signing up reaches no one, so
+// the page always labels them as a demo and points to real places first.
+const SAMPLE_SHIFTS: VolunteerShift[] = [
   {
     event_id: '1',
     event_name: 'Community Backpack Packing',
-    location: 'access-to-food HQ',
+    location: 'Sample Food Bank',
     date: '2026-03-20',
     time: '09:00 AM - 12:00 PM',
     volunteers_needed: 15,
@@ -42,7 +47,7 @@ const MOCK_SHIFTS: VolunteerShift[] = [
   {
     event_id: '2',
     event_name: 'Mobile Market Assistant',
-    location: 'Northside Community Center',
+    location: 'Sample Community Center',
     date: '2026-03-22',
     time: '01:00 PM - 04:00 PM',
     volunteers_needed: 8,
@@ -52,7 +57,7 @@ const MOCK_SHIFTS: VolunteerShift[] = [
   {
     event_id: '3',
     event_name: 'Gleaning - Farm Harvest',
-    location: 'Local Partner Farm',
+    location: 'Sample Farm',
     date: '2026-03-25',
     time: '08:00 AM - 12:00 PM',
     volunteers_needed: 20,
@@ -62,7 +67,7 @@ const MOCK_SHIFTS: VolunteerShift[] = [
   {
     event_id: '4',
     event_name: 'Teaching Kitchen Prep',
-    location: 'access-to-food HQ',
+    location: 'Sample Food Bank',
     date: '2026-03-28',
     time: '08:00 AM - 11:00 AM',
     volunteers_needed: 5,
@@ -72,7 +77,7 @@ const MOCK_SHIFTS: VolunteerShift[] = [
   {
     event_id: '5',
     event_name: 'Emergency Food Sorting',
-    location: 'access-to-food HQ',
+    location: 'Sample Food Bank',
     date: '2026-04-02',
     time: '04:00 PM - 07:00 PM',
     volunteers_needed: 10,
@@ -83,15 +88,13 @@ const MOCK_SHIFTS: VolunteerShift[] = [
 
 export default function Volunteer() {
   usePageMeta('Volunteer');
-  const [activeTab, setActiveTab] = useState<'search' | 'upcoming' | 'log'>('search');
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'search' | 'upcoming'>('search');
   const [searchQuery, setSearchQuery] = useState('');
-  const [myShifts, setMyShifts] = usePersistentState<string[]>('volunteer.myShifts', []);
+  const [myShifts, setMyShifts] = usePersistentState<string[]>('volunteer.demoShifts', []);
   const [notification, setNotification] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleGetLocation = () => {
     setIsLocating(true);
@@ -119,17 +122,6 @@ export default function Volunteer() {
     );
   };
 
-  const handlePhotoCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhoto(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const showNotification = (message: string) => {
     setNotification(message);
     setTimeout(() => setNotification(null), 3000);
@@ -138,13 +130,13 @@ export default function Volunteer() {
   const handleSignUp = (eventId: string) => {
     if (!myShifts.includes(eventId)) {
       setMyShifts([...myShifts, eventId]);
-      showNotification('Successfully signed up for shift!');
+      showNotification('Added to your demo list. No organization was told.');
     }
   };
 
   const handleCancelShift = (eventId: string) => {
     setMyShifts(myShifts.filter(id => id !== eventId));
-    showNotification('Shift cancelled.');
+    showNotification('Removed from your demo list.');
   };
 
   const handleCalendarSync = (shift: VolunteerShift) => {
@@ -184,9 +176,9 @@ export default function Volunteer() {
       'BEGIN:VEVENT',
       `DTSTART:${formatICSDate(shiftDate)}`,
       `DTEND:${formatICSDate(endDate)}`,
-      `SUMMARY:${shift.event_name}`,
+      `SUMMARY:SAMPLE (not a real shift): ${shift.event_name}`,
       `LOCATION:${shift.location}`,
-      `DESCRIPTION:Volunteer shift - ${shift.volunteers_needed} volunteers needed`,
+      'DESCRIPTION:Demo from access-to-food. This is not a real shift and no organization is expecting you.',
       `UID:${shift.event_id}@access-to-food`,
       'END:VEVENT',
       'END:VCALENDAR'
@@ -202,19 +194,11 @@ export default function Volunteer() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    showNotification(`Calendar file downloaded for "${shift.event_name}"!`);
-  };
-
-  const handleSetReminder = (shift: VolunteerShift) => {
-    // Use the Notification API if available
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-    showNotification(`Reminder set for 24 hours before "${shift.event_name}".`);
+    showNotification('Sample calendar file downloaded. It is marked as not a real shift.');
   };
 
   const filteredShifts = useMemo(() => {
-    return MOCK_SHIFTS
+    return SAMPLE_SHIFTS
       .map(shift => {
         if (userLocation && shift.latitude && shift.longitude) {
           return {
@@ -240,7 +224,7 @@ export default function Volunteer() {
   }, [userLocation, myShifts, searchQuery]);
 
   const upcomingShifts = useMemo(() => {
-    return MOCK_SHIFTS.filter(shift => myShifts.includes(shift.event_id));
+    return SAMPLE_SHIFTS.filter(shift => myShifts.includes(shift.event_id));
   }, [myShifts]);
 
   return (
@@ -253,8 +237,38 @@ export default function Volunteer() {
       )}
 
       <div>
-        <h1 className="text-2xl font-bold text-stone-800">Volunteer Portal</h1>
-        <p className="text-stone-600">Find shifts, manage your schedule, and log hours</p>
+        <h1 className="text-2xl font-bold text-stone-800">Volunteer</h1>
+        <p className="text-stone-600">Real places to volunteer near St. Louis, and a demo of shift sign-up.</p>
+      </div>
+
+      <NotSentNotice storageKey="volunteer.myShifts">
+        <p>
+          <strong>The shifts you signed up for here were not real.</strong> They were samples, and no organization was
+          told. We are sorry for the mix-up. The food banks below have real shifts.
+        </p>
+      </NotSentNotice>
+
+      <div className="bg-white rounded-3xl p-6 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+        <h2 className="text-xl font-semibold text-stone-800 mb-2 flex items-center gap-2">
+          <HeartHandshake className="w-5 h-5 text-emerald-700" aria-hidden="true" />
+          Volunteer for real
+        </h2>
+        <p className="text-stone-600 text-sm font-medium mb-3">
+          Sign up on the food bank's own website. These are separate organizations, not part of this website.
+        </p>
+        <ExternalLinkButton href={FOODBANK.volunteer}>{FOODBANK.name}: volunteer opportunities</ExternalLinkButton>
+        <ExternalLinkButton href={FOOD_SEARCH.website}>{FOOD_SEARCH.name}</ExternalLinkButton>
+      </div>
+
+      <div>
+        <h2 className="text-xl font-semibold text-stone-800">Demo: shift sign-up</h2>
+        <div className="mt-3 bg-blue-50 text-blue-900 p-3 rounded-xl border border-blue-100 text-sm font-medium flex items-start gap-2">
+          <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <p>
+            These are sample shifts, not real ones. They show how sign-up could work for a food program. Your choices stay
+            on this device, and no organization sees them.
+          </p>
+        </div>
       </div>
 
       <div className="flex p-1 bg-stone-200/80 rounded-2xl w-full overflow-x-auto hide-scrollbar">
@@ -265,7 +279,7 @@ export default function Volunteer() {
             activeTab === 'search' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-600 hover:text-stone-800'
           }`}
         >
-          Find Shifts
+          Sample Shifts
         </button>
         <button
           onClick={() => setActiveTab('upcoming')}
@@ -274,16 +288,7 @@ export default function Volunteer() {
             activeTab === 'upcoming' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-600 hover:text-stone-800'
           }`}
         >
-          My Schedule {myShifts.length > 0 && <span className="ml-1 bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs">{myShifts.length}</span>}
-        </button>
-        <button
-          onClick={() => setActiveTab('log')}
-          aria-pressed={activeTab === 'log'}
-          className={`whitespace-nowrap flex-1 min-w-max min-h-11 px-4 py-2.5 text-sm font-bold rounded-xl transition-all ${
-            activeTab === 'log' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-600 hover:text-stone-800'
-          }`}
-        >
-          Log Hours
+          My Demo List {myShifts.length > 0 && <span className="ml-1 bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs">{myShifts.length}</span>}
         </button>
       </div>
 
@@ -297,7 +302,7 @@ export default function Volunteer() {
                 placeholder="Search for events or locations..." 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search shifts"
+                aria-label="Search sample shifts"
                 className="w-full min-h-11 pl-10 pr-4 py-2 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent shadow-sm"
               />
             </div>
@@ -331,7 +336,7 @@ export default function Volunteer() {
             <div className="grid gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
               {filteredShifts.length === 0 ? (
                 <div className="text-center py-12 bg-white rounded-3xl border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                  <p className="text-stone-500">No available shifts match your search.</p>
+                  <p className="text-stone-500">No sample shifts match your search.</p>
                 </div>
               ) : (
                 filteredShifts.map(shift => (
@@ -342,7 +347,7 @@ export default function Volunteer() {
                       </div>
                     )}
                     <div className="space-y-3">
-                      <h2 className="font-semibold text-xl text-stone-800">{shift.event_name}</h2>
+                      <h3 className="font-semibold text-xl text-stone-800">{shift.event_name}</h3>
                       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 text-sm text-stone-600">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-stone-400" />
@@ -366,7 +371,7 @@ export default function Volunteer() {
                     onClick={() => handleSignUp(shift.event_id)}
                     className="shrink-0 bg-emerald-700 text-white px-8 py-3 rounded-xl font-medium hover:bg-emerald-800 transition-colors flex items-center justify-center gap-2"
                   >
-                    Sign Up
+                    Try Sign-Up
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -382,13 +387,13 @@ export default function Volunteer() {
           {upcomingShifts.length === 0 ? (
             <div className="bg-white rounded-3xl p-10 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] text-center">
               <Calendar className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-stone-800 mb-2">No upcoming shifts</h2>
-              <p className="text-stone-500 mb-8">You haven't signed up for any upcoming volunteer shifts.</p>
+              <h3 className="text-xl font-semibold text-stone-800 mb-2">Your demo list is empty</h3>
+              <p className="text-stone-500 mb-8">Try sign-up on a sample shift to see how it works.</p>
               <button 
                 onClick={() => setActiveTab('search')}
                 className="bg-emerald-700 text-white px-8 py-3 rounded-xl font-medium hover:bg-emerald-800 transition-colors"
               >
-                Find Opportunities
+                See Sample Shifts
               </button>
             </div>
           ) : (
@@ -396,7 +401,7 @@ export default function Volunteer() {
               <div key={shift.event_id} className="bg-white rounded-3xl p-6 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] border-l-4 border-l-emerald-500">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-6">
                   <div className="space-y-3">
-                    <h2 className="font-semibold text-xl text-stone-800">{shift.event_name}</h2>
+                    <h3 className="font-semibold text-xl text-stone-800">{shift.event_name}</h3>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 text-sm text-stone-600">
                       <div className="flex items-center gap-2 font-medium text-stone-800">
                         <Calendar className="w-4 h-4 text-emerald-600" />
@@ -416,7 +421,7 @@ export default function Volunteer() {
                     onClick={() => handleCancelShift(shift.event_id)}
                     className="text-sm text-rose-600 font-medium hover:text-rose-700 hover:bg-rose-50 px-4 py-2 rounded-lg transition-colors md:self-start"
                   >
-                    Cancel Shift
+                    Remove
                   </button>
                 </div>
                 
@@ -428,102 +433,10 @@ export default function Volunteer() {
                     <CalendarPlus className="w-4 h-4" />
                     Add to Calendar
                   </button>
-                  <button 
-                    onClick={() => handleSetReminder(shift)}
-                    className="flex items-center gap-2 px-4 py-2 bg-stone-100 text-stone-700 rounded-lg text-sm font-medium hover:bg-stone-200 transition-colors"
-                  >
-                    <Bell className="w-4 h-4" />
-                    Set Reminder
-                  </button>
                 </div>
               </div>
             ))
           )}
-        </div>
-      )}
-
-      {activeTab === 'log' && (
-        <div className="bg-white rounded-3xl p-8 border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] max-w-xl mx-auto">
-          <h2 className="text-xl font-semibold text-stone-800 mb-6">Log Volunteer Hours</h2>
-          
-          <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); showNotification('Hours logged successfully!'); }}>
-            <div>
-              <label htmlFor="log-shift" className="block text-sm font-medium text-stone-700 mb-2">Select Shift</label>
-              <select id="log-shift" className="w-full border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-stone-50 hover:bg-stone-100 transition-colors cursor-pointer">
-                <option value="">Select a past shift...</option>
-                <option value="1">Mobile Market - Mar 10, 2026</option>
-                <option value="2">Pantry Sorting - Mar 12, 2026</option>
-                {myShifts.map(id => {
-                  const shift = MOCK_SHIFTS.find(s => s.event_id === id);
-                  if (!shift) return null;
-                  return (
-                    <option key={id} value={id}>
-                      {shift.event_name} - {new Date(shift.date).toLocaleDateString()}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="log-hours" className="block text-sm font-medium text-stone-700 mb-2">Hours Completed</label>
-              <div className="relative">
-                <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
-                <input
-                  id="log-hours"
-                  type="number"
-                  min="0.5"
-                  step="0.5" 
-                  placeholder="e.g. 2.5" 
-                  required
-                  className="w-full pl-12 pr-4 py-3 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-stone-50 hover:bg-stone-100 transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">Photo Proof (Optional)</label>
-              <p className="text-xs text-stone-500 mb-3">Upload a photo of your sign-in sheet or selfie at the event.</p>
-              
-              {photo ? (
-                <div className="relative rounded-2xl overflow-hidden border border-stone-200 bg-stone-50 aspect-video flex items-center justify-center">
-                  <img src={photo} alt="Volunteer proof" className="max-h-full object-contain" />
-                  <button 
-                    type="button"
-                    onClick={() => setPhoto(null)}
-                    className="absolute top-3 right-3 inline-flex min-h-11 items-center bg-stone-900/60 text-white px-4 rounded-full text-xs font-medium backdrop-blur-md hover:bg-stone-900/80 transition-colors"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-stone-200 rounded-2xl p-6 sm:p-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 text-center cursor-pointer hover:bg-stone-50 hover:border-emerald-400 transition-colors"
-                >
-                  <Camera className="w-10 h-10 text-stone-300 mx-auto mb-3" />
-                  <span className="text-sm font-medium text-emerald-700">Tap to take photo</span>
-                  <span className="text-xs text-stone-500 block mt-1">or select from gallery</span>
-                </div>
-              )}
-              <input 
-                type="file" 
-                accept="image/*" 
-                capture="environment" 
-                className="hidden" 
-                ref={fileInputRef}
-                onChange={handlePhotoCapture}
-              />
-            </div>
-
-            <button type="submit" className="w-full bg-emerald-700 text-white font-medium py-3.5 rounded-xl hover:bg-emerald-800 transition-colors flex items-center justify-center gap-2 mt-8">
-              <CheckCircle2 className="w-5 h-5" />
-              Submit Hours
-            </button>
-          </form>
         </div>
       )}
     </div>

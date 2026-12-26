@@ -23,8 +23,8 @@ interface AssistantResponse {
 const STARTER_PROMPTS = [
   'Find food near me',
   'Am I eligible for SNAP?',
-  'How can I volunteer?',
-  'How do I donate?',
+  'Where can I volunteer?',
+  'Where can I donate?',
 ];
 
 export default function Assistant() {

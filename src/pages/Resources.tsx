@@ -25,7 +25,7 @@ export default function Resources() {
     },
     {
       title: 'St. Louis Area Foodbank',
-      description: 'Learn more about our mission and programs.',
+      description: 'A separate food bank that supports pantries across the St. Louis area. It lists pantries and food events.',
       link: 'https://stlfoodbank.org/',
       phone: '(314) 292-6262'
     }
@@ -34,11 +34,11 @@ export default function Resources() {
   const faqs = [
     {
       question: 'Do I need an appointment?',
-      answer: 'Most pantries do not require appointments. However, some may ask you to call ahead during peak times. Check the pantry details on our Partner Agencies page for specific instructions.'
+      answer: 'Most pantries do not require appointments. However, some may ask you to call ahead during peak times. Call the pantry before you go.'
     },
     {
       question: 'Should I bring money?',
-      answer: 'No. Food assistance at all of our partner agencies is completely free. You will never be asked to pay for food at a distribution event or pantry.'
+      answer: 'No. Food pantries give food at no cost. If a place asks you to pay, dial 2-1-1 and ask about other options.'
     },
     {
       question: 'What should I bring?',
@@ -46,11 +46,11 @@ export default function Resources() {
     },
     {
       question: 'How often can I visit a pantry?',
-      answer: 'Most partner agencies allow visits once per month, though some offer weekly distributions. Mobile markets and pop-up events are generally open to anyone without frequency limits.'
+      answer: 'It depends on the pantry. Many set a limit, such as once a month, and some give out food every week. Ask the pantry what its rule is.'
     },
     {
       question: 'Can I get food if I am undocumented?',
-      answer: 'Yes. Our partner agencies do not ask about immigration status. Food assistance is available to everyone in our community regardless of documentation.'
+      answer: 'Food pantries set their own rules, and this website cannot speak for them. You can call the pantry or 2-1-1 and ask what you will need before you go. You can ask without giving your name. SNAP has different rules, so talk with a legal aid office about your own situation.'
     },
     {
       question: 'What types of food are available?',
@@ -178,7 +178,7 @@ export default function Resources() {
         </div>
         <div>
           <h3 className="text-xl font-bold text-emerald-800 mb-2">Need help navigating these resources?</h3>
-          <p className="text-emerald-700 mb-6 font-medium">Our team can help connect you with the right programs for your situation.</p>
+          <p className="text-emerald-700 mb-6 font-medium">The AI assistant can suggest where to start. To talk with a person, dial 2-1-1.</p>
           <Link to="/assistant" className="inline-block bg-emerald-700 text-white px-8 py-3 rounded-2xl font-semibold hover:bg-emerald-800 transition-colors shadow-sm">
             Chat with Our Assistant
           </Link>

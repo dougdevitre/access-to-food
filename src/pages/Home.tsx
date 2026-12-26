@@ -51,7 +51,7 @@ export default function Home() {
             <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 flex gap-3">
               <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
               <p className="text-sm text-blue-800">
-                <strong>How to use:</strong> Use the red button for immediate emergency food. Use the map to find regular pantries, or check events for pop-up distributions.
+                <strong>How to use:</strong> Need food today? Use the red button. The pantry and event lists here are samples for now, and each one links to a real list.
               </p>
             </div>
 
@@ -98,7 +98,7 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="font-semibold text-lg text-stone-800">SNAP Help</span>
-                  <span className="text-stone-500 text-sm font-medium">Application assistance</span>
+                  <span className="text-stone-500 text-sm font-medium">Where to apply and who can help</span>
                 </div>
               </div>
               <ArrowRight className="w-5 h-5 text-stone-400" />
@@ -110,7 +110,7 @@ export default function Home() {
             <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3">
               <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <p className="text-sm text-amber-800">
-                <strong>How to help:</strong> It takes many helping hands to heal hunger. Join thousands of volunteers, or donate to provide $6 in food and services for every $1 given.
+                <strong>How to help:</strong> This website does not take donations or sign up volunteers. These pages point you to local food banks that do.
               </p>
             </div>
 
@@ -153,15 +153,15 @@ export default function Home() {
               <ArrowRight className="w-5 h-5 text-stone-400" />
             </Link>
 
-            {/* Partner Login */}
+            {/* Dashboard demo */}
             <div className="mt-8 bg-white border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] rounded-3xl p-8 text-center space-y-4">
-              <h3 className="font-semibold text-xl text-stone-800">Are you a Partner Agency?</h3>
-              <p className="text-sm text-stone-500">Manage your inventory, update hours, and coordinate with our network of community partners.</p>
+              <h3 className="font-semibold text-xl text-stone-800">Do you run a food pantry?</h3>
+              <p className="text-sm text-stone-500">See a demo of a dashboard for stock and staffing. Everything on it is sample data.</p>
               <Link 
                 to="/dashboard" 
                 className="inline-flex items-center justify-center gap-2 bg-stone-800 text-white px-8 py-3 rounded-xl text-sm font-medium hover:bg-stone-900 transition-colors mt-2"
               >
-                Partner Dashboard <ArrowRight className="w-4 h-4" />
+                Dashboard Demo <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>

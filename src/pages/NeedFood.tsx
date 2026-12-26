@@ -1,8 +1,18 @@
 import { useState } from 'react';
 import { usePageMeta } from '../lib/usePageMeta';
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, Phone, ArrowRight, AlertTriangle } from 'lucide-react';
+import { MapPin, Calendar, Phone, ArrowRight, AlertTriangle, ExternalLink } from 'lucide-react';
+import { FOODBANK, FOOD_SEARCH } from '../lib/localHelp';
 
+const NewTab = () => (
+  <>
+    <ExternalLink className="inline w-4 h-4 ml-1.5 align-[-2px] text-stone-500" aria-hidden="true" />
+    <span className="sr-only"> (opens in a new tab)</span>
+  </>
+);
+
+// The pantry and event lists on this site are samples, so this page sends
+// people to 2-1-1 and to real lists kept by the food banks instead.
 export default function NeedFood() {
   usePageMeta('Need Food Now');
   const [step, setStep] = useState(1);
@@ -58,12 +68,6 @@ export default function NeedFood() {
             <h2 className="text-xl font-semibold text-stone-800">Here are your fastest options:</h2>
             
             <div className="grid gap-6 md:grid-cols-2">
-              <Link to="/pantries" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-emerald-400 hover:bg-emerald-50 transition-all shadow-sm hover:shadow-md">
-                <MapPin className="w-8 h-8 text-emerald-600 mb-4" />
-                <h3 className="font-bold text-stone-800 text-lg mb-2">Find an Open Pantry</h3>
-                <p className="text-sm text-stone-600 font-medium">Locate a partner pantry near you that is open right now.</p>
-              </Link>
-              
               <div className="bg-stone-50 rounded-2xl p-6 border border-stone-100 shadow-sm">
                 <Phone className="w-8 h-8 text-blue-600 mb-4" />
                 <h3 className="font-bold text-stone-800 text-lg mb-2">Call United Way 211</h3>
@@ -72,6 +76,17 @@ export default function NeedFood() {
                   Dial 2-1-1
                 </a>
               </div>
+
+              <a href={FOODBANK.pantries} target="_blank" rel="noopener noreferrer" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-emerald-400 hover:bg-emerald-50 transition-all shadow-sm hover:shadow-md">
+                <MapPin className="w-8 h-8 text-emerald-600 mb-4" aria-hidden="true" />
+                <h3 className="font-bold text-stone-800 text-lg mb-2">Find a Pantry<NewTab /></h3>
+                <p className="text-sm text-stone-600 font-medium">See the {FOODBANK.name}'s list of pantries. Call the pantry before you go to make sure it is open.</p>
+              </a>
+
+              <a href={FOOD_SEARCH.pantries} target="_blank" rel="noopener noreferrer" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-emerald-400 hover:bg-emerald-50 transition-all shadow-sm hover:shadow-md md:col-span-2">
+                <h3 className="font-bold text-stone-800 text-lg mb-2">Another Food Map<NewTab /></h3>
+                <p className="text-sm text-stone-600 font-medium">{FOOD_SEARCH.name} has its own map of places to get food near St. Louis.</p>
+              </a>
             </div>
             
             <button onClick={() => setStep(1)} className="text-stone-500 font-medium hover:text-stone-800 text-sm mt-6 flex items-center gap-2">
@@ -85,17 +100,17 @@ export default function NeedFood() {
             <h2 className="text-xl font-semibold text-stone-800">Here are the best ways to plan ahead:</h2>
             
             <div className="grid gap-6 md:grid-cols-2">
-              <Link to="/events" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm hover:shadow-md">
-                <Calendar className="w-8 h-8 text-teal-600 mb-4" />
-                <h3 className="font-bold text-stone-800 text-lg mb-2">Upcoming Events</h3>
-                <p className="text-sm text-stone-600 font-medium">Find a mobile market or drive-thru distribution event near you.</p>
-              </Link>
+              <a href={FOODBANK.events} target="_blank" rel="noopener noreferrer" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm hover:shadow-md">
+                <Calendar className="w-8 h-8 text-teal-600 mb-4" aria-hidden="true" />
+                <h3 className="font-bold text-stone-800 text-lg mb-2">Food Events<NewTab /></h3>
+                <p className="text-sm text-stone-600 font-medium">See the {FOODBANK.name}'s calendar of food giveaways and mobile markets.</p>
+              </a>
               
-              <Link to="/pantries" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-emerald-400 hover:bg-emerald-50 transition-all shadow-sm hover:shadow-md">
-                <MapPin className="w-8 h-8 text-emerald-600 mb-4" />
-                <h3 className="font-bold text-stone-800 text-lg mb-2">Find a Pantry</h3>
-                <p className="text-sm text-stone-600 font-medium">Locate a partner pantry and check their upcoming hours.</p>
-              </Link>
+              <a href={FOODBANK.pantries} target="_blank" rel="noopener noreferrer" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-emerald-400 hover:bg-emerald-50 transition-all shadow-sm hover:shadow-md">
+                <MapPin className="w-8 h-8 text-emerald-600 mb-4" aria-hidden="true" />
+                <h3 className="font-bold text-stone-800 text-lg mb-2">Find a Pantry<NewTab /></h3>
+                <p className="text-sm text-stone-600 font-medium">See the {FOODBANK.name}'s list of pantries. Call the pantry to check its hours.</p>
+              </a>
               
               <Link to="/snap" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-amber-400 hover:bg-amber-50 transition-all shadow-sm hover:shadow-md md:col-span-2">
                 <div className="flex items-start gap-5">
@@ -104,7 +119,7 @@ export default function NeedFood() {
                   </div>
                   <div>
                     <h3 className="font-bold text-stone-800 text-lg mb-2">Apply for SNAP (Food Stamps)</h3>
-                    <p className="text-sm text-stone-600 font-medium">Get long-term assistance buying groceries. We can help you apply.</p>
+                    <p className="text-sm text-stone-600 font-medium">SNAP helps you buy groceries each month. See where to apply and who can help.</p>
                   </div>
                 </div>
               </Link>

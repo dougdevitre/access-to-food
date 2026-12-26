@@ -17,12 +17,12 @@
 
 ## Features
 
-- **Pantry directory** — browse partner food pantries with inventory status. Listings are built-in **sample data** for now, clearly labeled, with a pointer to 2-1-1.
+- **Pantry directory** — browse food pantries with inventory status. Listings are built-in **sample data** for now, clearly labeled, with a pointer to 2-1-1 and the St. Louis Area Foodbank's real list.
 - **Distribution events** — upcoming mobile markets, pop-up pantries, and drive-thru distributions
 - **AI Assistant** — a Claude-powered chat assistant for food-access questions. Until a verified directory is connected, it refers pantry searches to 2-1-1 instead of naming specific pantries.
 - **Inventory Scanner** — pantry staff photograph shelves and Claude vision estimates stock levels by category
-- **SNAP eligibility guide** — quick income-based eligibility estimate and application resources
-- **Volunteer & donate** — shift signups and donation information
+- **SNAP help** — who to call to apply, and a quick income check against the current limits (`src/lib/snapLimits.ts`, which stops answering when the limits expire each September 30)
+- **Volunteer & donate** — links to independent local food banks, a labeled demo of shift sign-up, and a food drive calculator. This site takes no donations or applications.
 - **Sort the Shift** — a volunteer-training game: sort donations into the right bins, flag spoiled items, post your meals-provided score to a leaderboard
 - **Command Center dashboard** — at-a-glance pantry status, staffing, and risk overview
 
@@ -87,7 +87,9 @@ CI (`.github/workflows/ci.yml`) typechecks, builds, and asserts the Anthropic ke
 - Pantry, event and dashboard listings are sample data (fictional names, 555 numbers). Every listing page says so and points to 2-1-1.
 - No maps. Pantry and event cards keep their "Directions" links, which open a plain map search with no API key.
 - Inventory-scanner results are not saved.
-- Volunteer signups and donation flows are UI-only demos — they don't persist yet.
+- Volunteer shift sign-up is a labeled demo. It stays on the person's device and reaches no organization.
+- SNAP limits change every October 1. Update `src/lib/snapLimits.ts` then.
+- The organizations in `src/lib/localHelp.ts` are independent. Pages must not call them "our" team or partners.
 
 ## Contributing
 

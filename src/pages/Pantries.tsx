@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { MapPin, Clock, Phone, AlertCircle, Search, Info, Navigation, ChevronDown, ChevronUp } from 'lucide-react';
 import { usePageMeta } from '../lib/usePageMeta';
 import { SAMPLE_PANTRIES } from '../lib/sampleData';
+import { FOODBANK } from '../lib/localHelp';
 
 interface Pantry {
   id: string;
@@ -46,7 +47,7 @@ export default function Pantries() {
   const [expandedPantry, setExpandedPantry] = useState<string | null>(null);
   const [usingSample, setUsingSample] = useState(false);
 
-  usePageMeta('Partner Agencies');
+  usePageMeta('Food Pantries');
 
   // Directory data is built in (src/lib/sampleData.ts) until a verified live
   // directory is connected. The page always labels it as sample data.
@@ -142,8 +143,8 @@ export default function Pantries() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-800">Partner Agencies</h1>
-          <p className="text-stone-600">Locate access-to-food partner agencies near you</p>
+          <h1 className="text-2xl font-bold text-stone-800">Food Pantries</h1>
+          <p className="text-stone-600">A sample of how a pantry list could work</p>
         </div>
         
         <div className="flex flex-col sm:flex-row gap-3">
@@ -169,7 +170,7 @@ export default function Pantries() {
               placeholder="Search by name, zip, or county..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search partner agencies"
+              aria-label="Search sample pantries"
               className="w-full sm:w-64 min-h-11 pl-10 pr-4 py-2 rounded-full border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
             />
           </div>
@@ -179,7 +180,10 @@ export default function Pantries() {
       {usingSample && (
         <div className="bg-blue-50 text-blue-800 p-3 rounded-xl border border-blue-100 text-sm flex items-center gap-2">
           <Info className="w-4 h-4 shrink-0" />
-          These are sample listings, not real agencies. For food help today, dial <a href="tel:211" className="font-semibold underline">2-1-1</a>.
+          <p>
+            These are sample listings, not real agencies. For food help today, dial <a href="tel:211" className="font-semibold underline">2-1-1</a>
+            {' '}or see the <a href={FOODBANK.pantries} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{FOODBANK.name}'s real pantry list<span className="sr-only"> (opens in a new tab)</span></a>.
+          </p>
         </div>
       )}
 
@@ -191,11 +195,11 @@ export default function Pantries() {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-stone-500">Loading agencies...</div>
+        <div className="text-center py-12 text-stone-500">Loading pantries...</div>
       ) : filteredPantries.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-2xl border border-stone-200">
           <AlertCircle className="w-12 h-12 text-stone-400 mx-auto mb-3" />
-          <h2 className="text-lg font-medium text-stone-800">No agencies found</h2>
+          <h2 className="text-lg font-medium text-stone-800">No sample pantries found</h2>
           <p className="text-stone-500">Try adjusting your search terms.</p>
         </div>
       ) : (
