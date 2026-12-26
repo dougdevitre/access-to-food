@@ -7,6 +7,7 @@ import ScrollToTop from './components/ScrollToTop';
 // Lazy load pages for better initial load performance
 const Home = lazy(() => import('./pages/Home'));
 const Pantries = lazy(() => import('./pages/Pantries'));
+const FoodNearStop = lazy(() => import('./pages/FoodNearStop'));
 const Events = lazy(() => import('./pages/Events'));
 const Volunteer = lazy(() => import('./pages/Volunteer'));
 const Donate = lazy(() => import('./pages/Donate'));
@@ -37,6 +38,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="need-food" element={<NeedFood />} />
             <Route path="pantries" element={<Pantries />} />
+            <Route path="food-near-a-stop" element={<FoodNearStop />} />
             <Route path="events" element={<Events />} />
             <Route path="volunteer" element={<Volunteer />} />
             <Route path="donate" element={<Donate />} />
