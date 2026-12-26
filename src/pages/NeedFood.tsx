@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { usePageMeta } from '../lib/usePageMeta';
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, Phone, ArrowRight, AlertTriangle, ExternalLink } from 'lucide-react';
+import { MapPin, Bus, Calendar, Phone, ArrowRight, AlertTriangle, ExternalLink } from 'lucide-react';
 import { FOODBANK, FOOD_SEARCH } from '../lib/localHelp';
 
 const NewTab = () => (
@@ -9,6 +9,16 @@ const NewTab = () => (
     <ExternalLink className="inline w-4 h-4 ml-1.5 align-[-2px] text-stone-500" aria-hidden="true" />
     <span className="sr-only"> (opens in a new tab)</span>
   </>
+);
+
+// Real listings, but stores and not free food, so this card always says so and
+// always comes after 2-1-1 and the pantries.
+const NearAStopCard = () => (
+  <Link to="/food-near-a-stop" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-emerald-400 hover:bg-emerald-50 transition-all shadow-sm hover:shadow-md md:col-span-2">
+    <Bus className="w-8 h-8 text-emerald-600 mb-4" aria-hidden="true" />
+    <h3 className="font-bold text-stone-800 text-lg mb-2">Have SNAP? Find Stores Near a Bus Stop</h3>
+    <p className="text-sm text-stone-600 font-medium">Pick your stop to see the closest stores that take SNAP (EBT). These are stores, not free food.</p>
+  </Link>
 );
 
 // The pantry and event lists on this site are samples, so this page sends
@@ -87,6 +97,8 @@ export default function NeedFood() {
                 <h3 className="font-bold text-stone-800 text-lg mb-2">Another Food Map<NewTab /></h3>
                 <p className="text-sm text-stone-600 font-medium">{FOOD_SEARCH.name} has its own map of places to get food near St. Louis.</p>
               </a>
+
+              <NearAStopCard />
             </div>
             
             <button onClick={() => setStep(1)} className="text-stone-500 font-medium hover:text-stone-800 text-sm mt-6 flex items-center gap-2">
@@ -111,7 +123,9 @@ export default function NeedFood() {
                 <h3 className="font-bold text-stone-800 text-lg mb-2">Find a Pantry<NewTab /></h3>
                 <p className="text-sm text-stone-600 font-medium">See the {FOODBANK.name}'s list of pantries. Call the pantry to check its hours.</p>
               </a>
-              
+
+              <NearAStopCard />
+
               <Link to="/snap" className="bg-stone-50 rounded-2xl p-6 border border-stone-100 hover:border-amber-400 hover:bg-amber-50 transition-all shadow-sm hover:shadow-md md:col-span-2">
                 <div className="flex items-start gap-5">
                   <div className="bg-amber-100 p-4 rounded-full shrink-0">
