@@ -3,5 +3,5 @@
 // talks about giving (see src/pages/Donate.tsx).
 export const SUPPORT_LINKS = [
   { name: 'Venmo', href: 'https://venmo.com/u/dougdevitre' },
-  { name: 'Cash App', href: 'https://cash.app/$DougDevitre' },
+  { name: 'Cash App', href: 'https://cash.app/$DouglasDevitre' },
 ] as const;
