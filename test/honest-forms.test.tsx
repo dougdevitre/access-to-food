@@ -173,7 +173,7 @@ describe('the support links on every page', () => {
     const links = screen.getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       'https://venmo.com/u/dougdevitre',
-      'https://cash.app/$DougDevitre',
+      'https://cash.app/$DouglasDevitre',
     ]);
     for (const a of links) {
       expect(a.getAttribute('rel')).toContain('noreferrer');
